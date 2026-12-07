@@ -5,24 +5,42 @@ set -euo
 set -x          # optioneel: debug (print elke command)
 
 
-rm /tmp/dummy.addon.efi
+if [ -f "./venv/tmp/dummy.addon.efi" ]; then
+    rm ./venv/tmp/dummy.addon.efi
+fi
+mkdir -p "./venv/tmp"
+ukify build --output=./venv/tmp/dummy.addon.efi
 
-ukify build --output=/tmp/dummy.addon.efi
-
-KVER=$(uname -r)
+KVER="modules/7.2.12-200.fc44.x86_64"
 
 # KERNEL_IMAGE="/usr/lib/modules/${KVER}"
-KERNEL_IMAGE="/usr/lib/modules/${KVER}/vmlinuz"
+KERNEL_IMAGE="./venv/usr/lib/modules/${KVER}/vmlinuz"
 
 SRC_DIR="${KERNEL_IMAGE}.extra.optional.d"
 
 # plaats de dummy in de locatie
 mkdir -p "$SRC_DIR"
-cp /tmp/dummy.addon.efi "$SRC_DIR/"
+cp ./venv/tmp/dummy.addon.efi "$SRC_DIR/"
 
-rm /etc/kernel/uki-optional-addons
-echo "dummy.addon.efi" >> /etc/kernel/uki-optional-addons
-echo "ontbreekt.addon.efi" >> /etc/kernel/uki-optional-addons
+mkdir -p ./venv/etc/kernel
+
+if [ -f "./venv/etc/kernel/uki-optional-addons" ]; then
+    rm ./venv/etc/kernel/uki-optional-addons
+fi
+
+echo "dummy.addon.efi" >> ./venv/etc/kernel/uki-optional-addons
+echo "ontbreekt.addon.efi" >> ./venv/etc/kernel/uki-optional-addons
+
+export KERNEL_INSTALL_VERBOSE=1
+export KERNEL_INSTALL_LAYOUT="uki"
+
+./95-uki-optional-addons.install 
 
 
-kernel-install add -v
+./95-uki-optional-addons.install add ${KVER}
+
+KERNEL_INSTALL_BOOT_ROOT=/boot/efi
+
+KERNEL_INSTALL_ENTRY_TOKEN=
+
+# kernel-install add -v
