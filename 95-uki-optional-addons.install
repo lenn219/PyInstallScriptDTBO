@@ -2,7 +2,8 @@
 
 set -u
 
-LIST_FILE="/etc/kernel/uki-optional-addons"
+# Allow external override to allow for better testing.
+LIST_FILE="${LIST_FILE:-/etc/kernel/uki-optional-addons}"
 
 # Verbose when kernel-install was invoked with -v
 # (it exports KERNEL_INSTALL_VERBOSE=1 for plugins)
@@ -28,6 +29,11 @@ KVER="$2"
 BOOT_ROOT="${KERNEL_INSTALL_BOOT_ROOT:-}"
 ENTRY_TOKEN="${KERNEL_INSTALL_ENTRY_TOKEN:-}"
 
+[ "$VERBOSE" = 1 ] && echo "DEBUG: KERNEL_INSTALL_BOOT_ROOT:${KERNEL_INSTALL_BOOT_ROOT}" >&2
+[ "$VERBOSE" = 1 ] && echo "DEBUG: KERNEL_INSTALL_ENTRY_TOKEN:${KERNEL_INSTALL_ENTRY_TOKEN} " >&2
+[ "$VERBOSE" = 1 ] && echo "DEBUG: KVER:${KVER} " >&2
+[ "$VERBOSE" = 1 ] && echo "DEBUG: CMD:${CMD} " >&2
+
 if [ -z "$BOOT_ROOT" ] || [ -z "$ENTRY_TOKEN" ]; then
     echo "ERROR: KERNEL_INSTALL_BOOT_ROOT or KERNEL_INSTALL_ENTRY_TOKEN missing" >&2
     exit 0
@@ -36,8 +42,10 @@ fi
 ENTRY_NAME="${KERNEL_INSTALL_ENTRY_NAME:-${ENTRY_TOKEN}-${KVER}}"
 DEST_DIR="${BOOT_ROOT}/EFI/Linux/${ENTRY_NAME}.efi.extra.d"
 
-# Read and validate the optional-addons list
+[ "$VERBOSE" = 1 ] && echo "DEBUG: KERNEL_INSTALL_BOOT_ROOT:${KERNEL_INSTALL_BOOT_ROOT}" >&2
+[ "$VERBOSE" = 1 ] && echo "DEBUG: KERNEL_INSTALL_ENTRY_TOKEN:${KERNEL_INSTALL_ENTRY_TOKEN} " >&2
 
+# Read and validate the optional-addons list
 TMP_LIST="$(mktemp)" || {
     echo "ERROR: cannot create temporary list file" >&2
     exit 0
@@ -92,6 +100,10 @@ if [ "$CMD" = "add" ]; then
     fi
 
     KERNEL_IMAGE="$4"
+
+    [ "$VERBOSE" = 1 ] && echo "DEBUG: KERNEL_IMAGE:${KERNEL_IMAGE} " >&2
+
+
     SRC_DIR="${KERNEL_IMAGE}.extra.optional.d"
 
     if [ ! -d "$SRC_DIR" ]; then

@@ -11,7 +11,7 @@ fi
 mkdir -p "./venv/tmp"
 ukify build --output=./venv/tmp/dummy.addon.efi
 
-KVER="modules/7.2.12-200.fc44.x86_64"
+KVER="7.2.12-200.fc44.x86_64"
 
 # KERNEL_IMAGE="/usr/lib/modules/${KVER}"
 KERNEL_IMAGE="./venv/usr/lib/modules/${KVER}/vmlinuz"
@@ -36,11 +36,12 @@ export KERNEL_INSTALL_LAYOUT="uki"
 
 ./95-uki-optional-addons.install 
 
+export KERNEL_INSTALL_BOOT_ROOT=./venv/boot/efi
 
-./95-uki-optional-addons.install add ${KVER}
+export KERNEL_INSTALL_ENTRY_TOKEN=42c0fb1acfbd4bbc86ce44ea94d46a17
 
-KERNEL_INSTALL_BOOT_ROOT=/boot/efi
+export KERNEL_IMAGE=./venv/usr/lib/modules/7.2.12-200.fc44.x86_64/vmlinuz
 
-KERNEL_INSTALL_ENTRY_TOKEN=
+export LIST_FILE="./venv/etc/kernel/uki-optional-addons"
 
-# kernel-install add -v
+./95-uki-optional-addons.install add ${KVER} padding ${KERNEL_IMAGE}
